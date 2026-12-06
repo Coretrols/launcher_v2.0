@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BridgeLauncher</string>
-    <string name="app_subtitle">Launcher de autoarranque para TV Box · v2.0</string>
+    <string name="app_subtitle">Launcher de autoarranque para TV Box · v2.2</string>
 
     <!-- Cabecera / Badges -->
     <string name="badge_active">ACTIVO</string>
@@ -96,11 +96,11 @@
 
     <!-- Selector de apps -->
     <string name="picker_title">Elegir aplicación de inicio</string>
-    <string name="picker_drawer_title">Aplicaciones instaladas</string>
-    <string name="picker_subtitle">Cargando aplicaciones instaladas…</string>
-    <string name="picker_count">%1$d aplicaciones · OK para seleccionar · BACK para volver</string>
-    <string name="picker_drawer_count">%1$d aplicaciones · OK para abrir · BACK para volver al panel</string>
-    <string name="picker_empty">No se encontraron aplicaciones instaladas.</string>
+    <string name="picker_drawer_title">Apps de consumo</string>
+    <string name="picker_subtitle">Cargando apps de consumo…</string>
+    <string name="picker_count">%1$d apps de consumo · OK para seleccionar · BACK para volver</string>
+    <string name="picker_drawer_count">%1$d apps de consumo · OK para abrir · BACK para volver al panel</string>
+    <string name="picker_empty">No se encontraron apps de consumo instaladas.</string>
     <string name="picker_badge_tv">TV</string>
     <string name="picker_badge_mobile">MÓVIL</string>
     <string name="picker_badge_current">ACTUAL</string>

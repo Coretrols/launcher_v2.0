@@ -1,5 +1,5 @@
 ================================================================================
-  MANUAL DE PRECONFIGURACIÓN — BridgeLauncher v2 (TV Box Android 12 / Z8 MAX)
+  MANUAL DE PRECONFIGURACIÓN — BridgeLauncher v2.2 (TV Box Android 12 / Z8 MAX)
 ================================================================================
 
 Guía paso a paso lista para copiar y pegar en Windows PowerShell (o Terminal)
@@ -93,13 +93,13 @@ launcher original (`com.google.android.tvlauncher`) tiene `priority=2` como app
 de sistema y Android lo sigue forzando por encima de cualquier launcher de
 usuario. Por eso, el bloque completo recomendado para dejarlo operativo es:
 
-      ./adb shell cmd package set-home-activity com.bridge.launcher/.MainActivity
-      ./adb shell cmd role add-role-holder android.app.role.HOME com.bridge.launcher
-      ./adb shell pm disable-user --user 0 com.google.android.tvlauncher
+      ./adb  shell cmd package set-home-activity com.bridge.launcher/.MainActivity
+      ./adb  shell cmd role add-role-holder android.app.role.HOME com.bridge.launcher
+      ./adb  shell pm disable-user --user 0 com.google.android.tvlauncher
 
 Comprueba que BridgeLauncher ya es el Launcher HOME activo:
 
-      ./adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
+      ./adb  shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
 
    Salida esperada:
       priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
@@ -112,31 +112,66 @@ Comprueba que BridgeLauncher ya es el Launcher HOME activo:
 
 
 --------------------------------------------------------------------------------
-5. OPCIONES ADICIONALES (Z8 MAX) Y REHABILITAR EL LAUNCHER ORIGINAL
+5. HABILITAR / DESHABILITAR LA APP DE EMPAREJAMIENTO DEL CONTROL REMOTO
 --------------------------------------------------------------------------------
 
-A) (Opcional para Z8 MAX) Quitar la pantalla de emparejamiento Bluetooth al
-   encender, SOLO si usas control infrarrojo (IR) y no Bluetooth:
+En el Z8 MAX viene preinstalada una pantalla del fabricante ("Pairing of
+Bluetooth Remote control...") que aparece al encender y puede tapar el inicio
+automático. Su paquete es:
+
+   com.swe.myapplication  (actividad: com.swe.myapplication/.PairActivity)
+
+A) DESHABILITAR la pantalla de emparejamiento (recomendado si usas control
+   infrarrojo IR, o si tu control Bluetooth ya quedó emparejado):
 
       ./adb shell pm disable-user --user 0 com.swe.myapplication
 
-B) Rehabilitar el launcher original en cualquier momento:
+   Salida esperada:
+      Package com.swe.myapplication new state: disabled-user
 
-      ./adb shell pm enable com.google.android.tvlauncher
-
-   (Y para rehabilitar la pantalla Bluetooth si la desactivaste:)
+B) HABILITAR de nuevo la app de emparejamiento (por ejemplo, si necesitas
+   vincular un control remoto Bluetooth nuevo):
 
       ./adb shell pm enable com.swe.myapplication
 
-   Nota sobre el modo INACTIVO de BridgeLauncher v2:
-   Cuando BridgeLauncher está en modo INACTIVO, abre automáticamente
-   `com.google.android.tvlauncher`. Si este se encuentra deshabilitado,
-   BridgeLauncher no se bloquea: muestra el panel principal y un aviso para
-   rehabilitarlo.
+   Salida esperada:
+      Package com.swe.myapplication new state: enabled
+
+   (Opcional) Abrir la pantalla de emparejamiento inmediatamente sin reiniciar:
+
+      ./adb shell am start -n com.swe.myapplication/.PairActivity
+
+C) Comprobar si actualmente está deshabilitada:
+
+      ./adb shell pm list packages -d com.swe.myapplication
+
+   - Si devuelve `package:com.swe.myapplication` -> está DESHABILITADA.
+   - Si no devuelve nada -> está HABILITADA.
+
+D) (Si usas otro modelo de TV Box) Para averiguar el nombre del paquete mientras
+   la pantalla de emparejamiento está visible en el televisor:
+
+      ./adb shell "dumpsys activity activities | grep -i -E 'mResumedActivity|topResumedActivity'"
 
 
 --------------------------------------------------------------------------------
-6. PRUEBA Y VERIFICACIÓN FINAL
+6. REHABILITAR EL LAUNCHER ORIGINAL DE GOOGLE TV
+--------------------------------------------------------------------------------
+
+Si en algún momento necesitas volver a activar el launcher original:
+
+      ./adb shell pm enable com.google.android.tvlauncher
+
+   Nota sobre el modo INACTIVO en BridgeLauncher v2.2:
+   - Si `com.google.android.tvlauncher` está habilitado, el modo INACTIVO lo
+     abre automáticamente.
+   - Si está deshabilitado, BridgeLauncher abre el Cajón de apps integrado
+     (mostrando únicamente tus apps de consumo: YouTube, Xuper y terceros)
+     para usar el TV Box normalmente sin depender de ADB.
+
+
+--------------------------------------------------------------------------------
+7. PRUEBA Y VERIFICACIÓN FINAL
 --------------------------------------------------------------------------------
 
 1) Abrir el panel de configuración v2 directamente desde ADB (para elegir la
@@ -165,7 +200,7 @@ B) Rehabilitar el launcher original en cualquier momento:
 
 
 --------------------------------------------------------------------------------
-7. EMERGENCIA: REVERTIR TODO AL ESTADO DE FÁBRICA
+8. EMERGENCIA: REVERTIR TODO AL ESTADO DE FÁBRICA
 --------------------------------------------------------------------------------
 
 Si necesitas devolver el TV Box exactamente a su estado original, ejecuta estos

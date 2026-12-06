@@ -2,8 +2,10 @@ package com.bridge.launcher
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -16,11 +18,13 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * Lista todas las aplicaciones instaladas (Android TV / Leanback y móviles).
- * Funciona en dos modos:
+ * Lista únicamente las aplicaciones de consumo y de terceros instaladas
+ * (YouTube, Xuper, Netflix, apps instaladas por el usuario, etc.),
+ * ocultando las apps internas del sistema.
+ *
+ * Modos:
  *  - MODE_PICK (por defecto): selecciona la app de autoarranque.
- *  - MODE_LAUNCH: actúa como Cajón de apps integrado para lanzar cualquier app
- *    cuando el launcher original de Google está deshabilitado.
+ *  - MODE_LAUNCH: actúa como Cajón de apps integrado para lanzar apps de consumo.
  */
 class AppPickerActivity : Activity() {
 
@@ -29,6 +33,73 @@ class AppPickerActivity : Activity() {
         const val EXTRA_MODE = "mode"
         const val MODE_PICK = "pick"
         const val MODE_LAUNCH = "launch"
+
+        /**
+         * Apps de consumo populares que suelen venir preinstaladas en /system o /vendor
+         * en los TV Box y SÍ deben mostrarse.
+         */
+        private val CONSUMER_SYSTEM_ALLOWLIST = setOf(
+            "com.google.android.youtube.tv",
+            "com.google.android.youtube",
+            "com.google.android.youtube.tvmusic",
+            "com.google.android.youtube.tvkids",
+            "com.google.android.apps.youtube.music",
+            "com.google.android.apps.youtube.kids",
+            "com.netflix.ninja",
+            "com.netflix.mediaclient",
+            "com.amazon.amazonvideo.livingroom",
+            "com.amazon.avod.thirdpartyclient",
+            "com.disney.disneyplus",
+            "com.wbd.stream",
+            "com.hbo.hbonow",
+            "com.spotify.tv.android",
+            "com.spotify.music",
+            "tv.twitch.android.app",
+            "com.crunchyroll.crunchyroid",
+            "com.apple.atve.androidtv.appletv",
+            "com.cbs.ott",
+            "com.vix.android",
+            "tv.pluto.android",
+            "com.tubitv",
+            "com.plexapp.android",
+            "org.xbmc.kodi",
+            "org.videolan.vlc",
+            "com.android.chrome"
+        )
+
+        /** Paquetes de sistema o utilidades del TV Box que nunca se listan como consumo. */
+        private val BLOCKED_PACKAGES = setOf(
+            "com.google.android.tvlauncher",
+            "com.google.android.leanbacklauncher",
+            "com.google.android.apps.tv.launcherx",
+            "com.android.tv.settings",
+            "com.android.settings",
+            "com.android.vending",
+            "com.google.android.gms",
+            "com.google.android.gsf",
+            "com.google.android.katniss",
+            "com.google.android.inputmethod.latin",
+            "com.swe.myapplication",
+            "com.android.documentsui",
+            "com.android.music",
+            "com.android.gallery3d",
+            "com.android.deskclock",
+            "com.android.calculator2",
+            "com.android.contacts",
+            "com.android.calendar"
+        )
+
+        private val BLOCKED_PREFIXES = listOf(
+            "com.softwinner.",
+            "com.allwinner.",
+            "com.android.providers.",
+            "com.android.systemui",
+            "com.android.launcher",
+            "com.google.android.tv.remote",
+            "com.google.android.tts",
+            "com.google.android.webview",
+            "com.google.android.packageinstaller"
+        )
     }
 
     private data class AppEntry(
@@ -86,6 +157,41 @@ class AppPickerActivity : Activity() {
         loadInstalledApps()
     }
 
+    private fun isConsumerApp(pkg: String, appInfo: ApplicationInfo?): Boolean {
+        if (pkg == packageName) return false
+        if (pkg in BLOCKED_PACKAGES) return false
+        if (BLOCKED_PREFIXES.any { pkg.startsWith(it) }) return false
+
+        // Apps de consumo conocidas (YouTube, Netflix, Prime, Disney+, Chrome, etc.)
+        // incluso si vinieron preinstaladas en /system.
+        if (pkg in CONSUMER_SYSTEM_ALLOWLIST) return true
+
+        val flags = appInfo?.flags ?: return true
+        val isSystem = (flags and ApplicationInfo.FLAG_SYSTEM) != 0
+
+        // Todas las apps instaladas por el usuario / terceros (Xuper, IPTV, etc.)
+        if (!isSystem) return true
+
+        // Para otras apps preinstaladas en /system: solo mostrar si declaran
+        // explícitamente categoría de video, audio o juegos (y no son paquetes internos).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && appInfo != null) {
+            val isGenericInternal = pkg.startsWith("com.android.") ||
+                pkg.startsWith("com.google.android.") ||
+                pkg.startsWith("android.")
+            if (!isGenericInternal) {
+                val cat = appInfo.category
+                if (cat == ApplicationInfo.CATEGORY_VIDEO ||
+                    cat == ApplicationInfo.CATEGORY_AUDIO ||
+                    cat == ApplicationInfo.CATEGORY_GAME
+                ) {
+                    return true
+                }
+            }
+        }
+
+        return false
+    }
+
     private fun loadInstalledApps() {
         Thread {
             val pm = packageManager
@@ -94,8 +200,9 @@ class AppPickerActivity : Activity() {
             // 1. Apps de Android TV (Leanback)
             val leanbackIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
             for (ri in pm.queryIntentActivities(leanbackIntent, 0)) {
-                val pkg = ri.activityInfo?.packageName ?: continue
-                if (pkg == packageName || byPkg.containsKey(pkg)) continue
+                val ai = ri.activityInfo ?: continue
+                val pkg = ai.packageName ?: continue
+                if (byPkg.containsKey(pkg) || !isConsumerApp(pkg, ai.applicationInfo)) continue
                 val label = ri.loadLabel(pm)?.toString()?.trim().takeUnless { it.isNullOrEmpty() } ?: pkg
                 val icon = try { ri.loadIcon(pm) } catch (_: Exception) { Sys.appIcon(this, pkg) }
                 byPkg[pkg] = AppEntry(pkg, label, icon, isLeanback = true)
@@ -104,8 +211,9 @@ class AppPickerActivity : Activity() {
             // 2. Apps móviles / sideloaded (CATEGORY_LAUNCHER)
             val mobileIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             for (ri in pm.queryIntentActivities(mobileIntent, 0)) {
-                val pkg = ri.activityInfo?.packageName ?: continue
-                if (pkg == packageName || byPkg.containsKey(pkg)) continue
+                val ai = ri.activityInfo ?: continue
+                val pkg = ai.packageName ?: continue
+                if (byPkg.containsKey(pkg) || !isConsumerApp(pkg, ai.applicationInfo)) continue
                 val label = ri.loadLabel(pm)?.toString()?.trim().takeUnless { it.isNullOrEmpty() } ?: pkg
                 val icon = try { ri.loadIcon(pm) } catch (_: Exception) { Sys.appIcon(this, pkg) }
                 byPkg[pkg] = AppEntry(pkg, label, icon, isLeanback = false)
