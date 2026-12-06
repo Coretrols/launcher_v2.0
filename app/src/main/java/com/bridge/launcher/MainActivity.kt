@@ -341,12 +341,10 @@ class MainActivity : Activity() {
                 return
             }
         }
-        // Si el launcher original está deshabilitado o no disponible, nunca quedar bloqueado:
-        // mostramos el panel con aviso claro.
-        enterDashboard(
-            notice = getString(R.string.notice_orig_disabled, originalLauncherPackage),
-            noticeColor = getColor(R.color.notice_warn_bg)
-        )
+        // Si el launcher original está deshabilitado, abrimos el Cajón de apps integrado
+        // para poder usar el TV Box normalmente sin depender de ADB.
+        inAutoLaunchFlow = false
+        openAppDrawer()
     }
 
     private fun enterDashboard(notice: String? = null, noticeColor: Int = getColor(R.color.notice_info_bg)) {
@@ -449,6 +447,9 @@ class MainActivity : Activity() {
             Sys.PkgState.NOT_INSTALLED -> getString(R.string.info_state_missing)
         }
         infoOrigLauncher.text = getString(R.string.info_orig_launcher_row, origStateLabel)
+        btnOriginalLauncher.setText(
+            if (origState == Sys.PkgState.DISABLED) R.string.btn_app_drawer else R.string.btn_original_launcher
+        )
 
         val modelStr = buildModelName()
         infoModel.text = getString(R.string.info_model_row, modelStr)
@@ -621,11 +622,18 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun openAppDrawer() {
+        startActivity(
+            Intent(this, AppPickerActivity::class.java)
+                .putExtra(AppPickerActivity.EXTRA_MODE, AppPickerActivity.MODE_LAUNCH)
+        )
+    }
+
     private fun openOriginalLauncher(fromUser: Boolean) {
         val state = Sys.packageState(this, originalLauncherPackage)
         if (state == Sys.PkgState.DISABLED) {
             if (fromUser) {
-                promptEnableOriginalLauncher()
+                openAppDrawer()
             } else {
                 enterDashboard(
                     notice = getString(R.string.notice_orig_disabled, originalLauncherPackage),

@@ -15,9 +15,20 @@ object RootShell {
 
     data class Result(val success: Boolean, val output: String)
 
+    private val suPaths = listOf(
+        "/system/bin/su",
+        "/system/xbin/su",
+        "/sbin/su",
+        "/vendor/bin/su",
+        "su"
+    )
+
     fun exec(commands: List<String>, timeoutMs: Long = 15_000L): Result {
+        val suBin = suPaths.firstOrNull { path ->
+            path == "su" || java.io.File(path).canExecute()
+        } ?: "su"
         val process = try {
-            ProcessBuilder("su").redirectErrorStream(true).start()
+            ProcessBuilder(suBin).redirectErrorStream(true).start()
         } catch (e: Exception) {
             return Result(false, e.message ?: "su no disponible")
         }

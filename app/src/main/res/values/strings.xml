@@ -64,7 +64,7 @@
 
     <!-- Avisos y diálogos de preconfiguración -->
     <string name="notice_app_missing">No se encontró %1$s tras varios intentos. Elige otra app o revisa que esté instalada.</string>
-    <string name="notice_orig_disabled">El launcher original (%1$s) está deshabilitado. Rehabilítalo por ADB: adb shell pm enable %1$s</string>
+    <string name="notice_orig_disabled">El launcher original está deshabilitado. Puedes usar el Cajón de apps integrado sin ADB, o rehabilitarlo por ADB: adb shell pm enable %1$s</string>
     <string name="notice_setup_running">Aplicando preconfiguración automática…</string>
     <string name="notice_setup_ok">BridgeLauncher ya es el Launcher HOME predeterminado.</string>
     <string name="notice_setup_fallback">Sin acceso root (su) desde la app. Abriendo selector del sistema…</string>
@@ -84,7 +84,8 @@
     <string name="dialog_disable_orig">Deshabilitar launcher original</string>
 
     <string name="dialog_enable_orig_title">Launcher original deshabilitado</string>
-    <string name="dialog_enable_orig_msg">%1$s está deshabilitado en este equipo.\n\nPuedes intentar rehabilitarlo ahora (si hay root su) o ejecutar desde tu PC:\n\nadb shell pm enable %1$s</string>
+    <string name="dialog_enable_orig_msg">%1$s está deshabilitado por el sistema y Android no permite a una app normal rehabilitarlo sin root/ADB.\n\nPuedes abrir el Cajón de apps integrado para usar cualquier app del TV Box normalmente, o rehabilitarlo desde tu PC con:\n\nadb shell pm enable %1$s</string>
+    <string name="dialog_open_drawer">Abrir Cajón de apps</string>
     <string name="dialog_try_enable">Intentar habilitar</string>
     <string name="dialog_close">Cerrar</string>
 
@@ -95,11 +96,14 @@
 
     <!-- Selector de apps -->
     <string name="picker_title">Elegir aplicación de inicio</string>
+    <string name="picker_drawer_title">Aplicaciones instaladas</string>
     <string name="picker_subtitle">Cargando aplicaciones instaladas…</string>
     <string name="picker_count">%1$d aplicaciones · OK para seleccionar · BACK para volver</string>
+    <string name="picker_drawer_count">%1$d aplicaciones · OK para abrir · BACK para volver al panel</string>
     <string name="picker_empty">No se encontraron aplicaciones instaladas.</string>
     <string name="picker_badge_tv">TV</string>
     <string name="picker_badge_mobile">MÓVIL</string>
     <string name="picker_badge_current">ACTUAL</string>
     <string name="picker_selected_toast">App de inicio: %1$s</string>
+    <string name="btn_app_drawer">Cajón de apps</string>
 </resources>

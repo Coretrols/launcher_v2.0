@@ -13,15 +13,22 @@ import android.widget.ImageView
 import android.widget.ListView
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 
 /**
- * Selector dinámico de aplicaciones instaladas (Android TV / Leanback y móviles).
- * Navegable 100% con el D-Pad del control remoto.
+ * Lista todas las aplicaciones instaladas (Android TV / Leanback y móviles).
+ * Funciona en dos modos:
+ *  - MODE_PICK (por defecto): selecciona la app de autoarranque.
+ *  - MODE_LAUNCH: actúa como Cajón de apps integrado para lanzar cualquier app
+ *    cuando el launcher original de Google está deshabilitado.
  */
 class AppPickerActivity : Activity() {
 
     companion object {
         const val EXTRA_SELECTED_PACKAGE = "selected_package"
+        const val EXTRA_MODE = "mode"
+        const val MODE_PICK = "pick"
+        const val MODE_LAUNCH = "launch"
     }
 
     private data class AppEntry(
@@ -31,30 +38,49 @@ class AppPickerActivity : Activity() {
         val isLeanback: Boolean
     )
 
+    private lateinit var titleView: TextView
     private lateinit var subtitleView: TextView
     private lateinit var loadingView: ProgressBar
     private lateinit var emptyView: TextView
     private lateinit var listView: ListView
 
     private lateinit var currentTarget: String
+    private var isLaunchMode = false
     private var entries: List<AppEntry> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_app_picker)
 
+        isLaunchMode = intent.getStringExtra(EXTRA_MODE) == MODE_LAUNCH
         currentTarget = Prefs(this).targetPackage
 
+        titleView = findViewById(R.id.picker_title)
         subtitleView = findViewById(R.id.picker_subtitle)
         loadingView = findViewById(R.id.picker_loading)
         emptyView = findViewById(R.id.picker_empty)
         listView = findViewById(R.id.picker_list)
 
+        titleView.setText(if (isLaunchMode) R.string.picker_drawer_title else R.string.picker_title)
+
         listView.setOnItemClickListener { _, _, position, _ ->
             val selected = entries.getOrNull(position) ?: return@setOnItemClickListener
-            val result = Intent().putExtra(EXTRA_SELECTED_PACKAGE, selected.packageName)
-            setResult(RESULT_OK, result)
-            finish()
+            if (isLaunchMode) {
+                val launch = Sys.launchIntentFor(this, selected.packageName)
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    try {
+                        startActivity(launch)
+                        return@setOnItemClickListener
+                    } catch (_: Exception) {
+                    }
+                }
+                Toast.makeText(this, getString(R.string.error_target, selected.label), Toast.LENGTH_SHORT).show()
+            } else {
+                val result = Intent().putExtra(EXTRA_SELECTED_PACKAGE, selected.packageName)
+                setResult(RESULT_OK, result)
+                finish()
+            }
         }
 
         loadInstalledApps()
@@ -99,7 +125,10 @@ class AppPickerActivity : Activity() {
                     emptyView.visibility = View.VISIBLE
                     subtitleView.text = getString(R.string.picker_empty)
                 } else {
-                    subtitleView.text = getString(R.string.picker_count, sorted.size)
+                    subtitleView.text = getString(
+                        if (isLaunchMode) R.string.picker_drawer_count else R.string.picker_count,
+                        sorted.size
+                    )
                     listView.adapter = AppAdapter()
                     listView.visibility = View.VISIBLE
                     listView.requestFocus()
@@ -137,7 +166,8 @@ class AppPickerActivity : Activity() {
                 getColor(if (entry.isLeanback) R.color.notice_info_bg else R.color.neutral)
             )
 
-            currentBadge.visibility = if (entry.packageName == currentTarget) View.VISIBLE else View.GONE
+            currentBadge.visibility =
+                if (!isLaunchMode && entry.packageName == currentTarget) View.VISIBLE else View.GONE
 
             return view
         }
