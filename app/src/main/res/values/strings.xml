@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BridgeLauncher</string>
+    <string name="app_subtitle">Launcher de autoarranque para TV Box · v2.0</string>
+
+    <!-- Cabecera / Badges -->
+    <string name="badge_active">ACTIVO</string>
+    <string name="badge_inactive">INACTIVO</string>
+    <string name="badge_home_ok">HOME PREDETERMINADO</string>
+    <string name="badge_home_missing">NO ES HOME</string>
+
+    <!-- Banner de preconfiguración -->
+    <string name="setup_banner_title">BridgeLauncher no es todavía el Launcher predeterminado</string>
+    <string name="setup_banner_desc">Pulsa OK para preconfigurarlo automáticamente (por root si está disponible, o abriendo el selector del sistema en 2 clics).</string>
+    <string name="setup_banner_btn">Preconfigurar automáticamente</string>
+
+    <!-- Tarjetas principales -->
+    <string name="card_service_label">Servicio de autoarranque</string>
+    <string name="card_service_on">ACTIVO</string>
+    <string name="card_service_off">INACTIVO</string>
+    <string name="card_service_hint_on">Al encender abrirá la app seleccionada · OK para desactivar</string>
+    <string name="card_service_hint_off">Al encender abrirá el launcher original · OK para activar</string>
+
+    <string name="card_app_label">Aplicación de inicio</string>
+    <string name="card_app_not_installed">No instalada en este equipo</string>
+    <string name="card_app_hint">Pulsa OK para elegir otra app</string>
+
+    <string name="card_delay_label">Tiempo de espera</string>
+    <string name="card_delay_immediate">0 s (inmediato)</string>
+    <string name="card_delay_seconds">%1$d s</string>
+    <string name="card_delay_hint">Pulsa OK para cambiar (0 · 2 · 5 · 10 · 15 s)</string>
+
+    <!-- Panel de información del sistema -->
+    <string name="info_panel_title">Información del sistema</string>
+    <string name="info_service_row">Servicio: %1$s</string>
+    <string name="info_home_row">Launcher HOME: %1$s</string>
+    <string name="info_orig_launcher_row">Launcher original: %1$s</string>
+    <string name="info_model_row">Equipo: %1$s</string>
+    <string name="info_android_row">Sistema: Android %1$s (API %2$d)</string>
+    <string name="info_ip_row">IP local: %1$s</string>
+    <string name="info_adb_hint">ADB: adb connect %1$s:5555</string>
+    <string name="info_no_network">Sin conexión de red</string>
+    <string name="info_home_none">Sin definir</string>
+    <string name="info_state_enabled">Habilitado</string>
+    <string name="info_state_disabled">Deshabilitado</string>
+    <string name="info_state_missing">No instalado</string>
+
+    <!-- Botones de acceso rápido -->
+    <string name="btn_test_app">Probar app</string>
+    <string name="btn_original_launcher">Launcher original</string>
+    <string name="btn_settings">Ajustes</string>
+    <string name="btn_preconfigure">Preconfigurar</string>
+
+    <!-- Pie de atajos -->
+    <string name="footer_shortcuts">D-Pad: navegar · OK: seleccionar · MENU: Ajustes · Mantener BACK: Launcher original</string>
+
+    <!-- Pantalla de cuenta atrás / autoarranque -->
+    <string name="splash_launching_app">Iniciando %1$s en %2$d s…</string>
+    <string name="splash_launching_app_now">Iniciando %1$s…</string>
+    <string name="splash_launching_home">Modo inactivo · Abriendo launcher original…</string>
+    <string name="splash_retrying">Esperando a %1$s (intento %2$d/%3$d)…</string>
+    <string name="splash_cancel_hint">Pulsa cualquier tecla del control para abrir el panel de configuración</string>
+    <string name="splash_open_panel_btn">Abrir panel</string>
+
+    <!-- Avisos y diálogos de preconfiguración -->
+    <string name="notice_app_missing">No se encontró %1$s tras varios intentos. Elige otra app o revisa que esté instalada.</string>
+    <string name="notice_orig_disabled">El launcher original (%1$s) está deshabilitado. Rehabilítalo por ADB: adb shell pm enable %1$s</string>
+    <string name="notice_setup_running">Aplicando preconfiguración automática…</string>
+    <string name="notice_setup_ok">BridgeLauncher ya es el Launcher HOME predeterminado.</string>
+    <string name="notice_setup_fallback">Sin acceso root (su) desde la app. Abriendo selector del sistema…</string>
+
+    <string name="dialog_first_run_title">Preconfiguración inicial</string>
+    <string name="dialog_first_run_msg">BridgeLauncher aún no está configurado como pantalla de inicio (HOME).\n\n¿Quieres preconfigurarlo ahora? Intentará aplicarlo automáticamente si hay root (su), o abrirá el selector del sistema para elegirlo en 2 clics.</string>
+    <string name="dialog_setup_now">Preconfigurar ahora</string>
+    <string name="dialog_later">Más tarde</string>
+
+    <string name="dialog_guide_title">Elegir BridgeLauncher como inicio</string>
+    <string name="dialog_guide_msg">Esta app no tiene acceso su/root directo.\n\nAl continuar se abrirá la pantalla del sistema:\n1. Selecciona \"BridgeLauncher\" con el control.\n2. Elige \"Siempre\" (o \"App de inicio\").\n\nSi el launcher de Google sigue apareciendo al reiniciar, sigue MANUAL_PRECONFIGURACION.txt por ADB.</string>
+    <string name="dialog_open_selector">Abrir selector</string>
+    <string name="dialog_cancel">Cancelar</string>
+
+    <string name="dialog_force_title">El launcher original tiene prioridad</string>
+    <string name="dialog_force_msg">Se aplicó set-home-activity, pero el sistema sigue dando prioridad a %1$s.\n\n¿Quieres deshabilitar %1$s automáticamente con root para que BridgeLauncher arranque siempre?\n\n(Podrás reactivarlo cuando quieras desde el botón Launcher original o por ADB.)</string>
+    <string name="dialog_disable_orig">Deshabilitar launcher original</string>
+
+    <string name="dialog_enable_orig_title">Launcher original deshabilitado</string>
+    <string name="dialog_enable_orig_msg">%1$s está deshabilitado en este equipo.\n\nPuedes intentar rehabilitarlo ahora (si hay root su) o ejecutar desde tu PC:\n\nadb shell pm enable %1$s</string>
+    <string name="dialog_try_enable">Intentar habilitar</string>
+    <string name="dialog_close">Cerrar</string>
+
+    <string name="error_settings">No se pudieron abrir los Ajustes de Android</string>
+    <string name="error_launcher">Launcher original no disponible</string>
+    <string name="error_target">No se pudo abrir %1$s</string>
+    <string name="error_home_selector">No se encontró el selector de launcher en este TV Box. Usa los comandos de MANUAL_PRECONFIGURACION.txt por ADB.</string>
+
+    <!-- Selector de apps -->
+    <string name="picker_title">Elegir aplicación de inicio</string>
+    <string name="picker_subtitle">Cargando aplicaciones instaladas…</string>
+    <string name="picker_count">%1$d aplicaciones · OK para seleccionar · BACK para volver</string>
+    <string name="picker_empty">No se encontraron aplicaciones instaladas.</string>
+    <string name="picker_badge_tv">TV</string>
+    <string name="picker_badge_mobile">MÓVIL</string>
+    <string name="picker_badge_current">ACTUAL</string>
+    <string name="picker_selected_toast">App de inicio: %1$s</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF101820"
+        android:pathData="M0,0h48v48h-48z" />
+    <!-- Arco del puente -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF4FC3F7"
+        android:strokeWidth="3"
+        android:pathData="M8,30 Q24,10 40,30" />
+    <!-- Tablero -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6,30h36v3h-36z" />
+    <!-- Pilares -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,33h3v7h-3z M33,33h3v7h-3z" />
+</vector>

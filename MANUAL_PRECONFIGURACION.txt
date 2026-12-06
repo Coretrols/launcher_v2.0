@@ -1,0 +1,188 @@
+================================================================================
+  MANUAL DE PRECONFIGURACIÓN — BridgeLauncher v2 (TV Box Android 12 / Z8 MAX)
+================================================================================
+
+Guía paso a paso lista para copiar y pegar en Windows PowerShell (o Terminal)
+para instalar, configurar y verificar BridgeLauncher en un TV Box nuevo.
+
+Nota para Windows PowerShell:
+- Si `adb.exe` está en la carpeta actual, usa `./adb ...`
+- Si `adb` está en tu PATH global, usa `adb ...`
+- Todos los comandos de abajo usan `./adb` (puedes quitar `./` si ya está en PATH).
+
+
+--------------------------------------------------------------------------------
+1. CONEXIÓN POR ADB (RED O USB) Y VERIFICACIÓN DEL DISPOSITIVO
+--------------------------------------------------------------------------------
+
+A) Conexión por RED (Wi-Fi o Ethernet):
+   1. En el TV Box, obtén la IP local (Ajustes -> Red, o en el panel de
+      BridgeLauncher si ya está instalado).
+   2. Activa la Depuración USB / ADB en Opciones de desarrollador si es un equipo
+      nuevo.
+   3. Conéctate desde el PC (reemplaza <IP_TVBOX>, ej. 192.168.88.19):
+
+      ./adb connect <IP_TVBOX>:5555
+
+B) Conexión por USB (cable macho-macho al puerto USB OTG del TV Box):
+   Conecta el cable y pasa directamente a la verificación.
+
+C) Verificar que el equipo responde y activar permisos root:
+
+      ./adb devices
+      ./adb root
+      ./adb devices
+
+   (En `adb devices` debe aparecer el equipo como `device`. Si aparece
+   `unauthorized`, acepta el aviso en la pantalla del TV.)
+
+   Comprobar modelo y versión de Android (opcional):
+
+      ./adb shell getprop ro.product.model
+      ./adb shell getprop ro.build.version.release
+
+
+--------------------------------------------------------------------------------
+2. INSTALACIÓN DEL APK (BridgeLauncher v2)
+--------------------------------------------------------------------------------
+
+Usa la ruta COMPLETA del APK compilado para evitar errores de ruta relativa:
+
+   Versión Debug:
+      ./adb install -r "C:\Users\Samir\Desktop\launcher\app\build\outputs\apk\debug\BridgeLauncher-debug.apk"
+
+   Versión Release:
+      ./adb install -r "C:\Users\Samir\Desktop\launcher\app\build\outputs\apk\release\BridgeLauncher-release.apk"
+
+Verificar que quedó instalado:
+
+      ./adb shell pm list packages com.bridge.launcher
+
+   Salida esperada:
+      package:com.bridge.launcher
+
+
+--------------------------------------------------------------------------------
+3. (OPCIONAL) PRECONFIGURAR APP DE INICIO Y ESPERA DESDE ADB
+--------------------------------------------------------------------------------
+
+BridgeLauncher v2 permite elegir la app, activar/desactivar y ajustar la espera
+directamente desde el televisor con el control remoto.
+
+Si prefieres preconfigurarlo en lote por ADB sin tocar el control remoto:
+
+1) Ver los paquetes instalados (ejemplo buscando Xuper / mgstv):
+
+      ./adb shell "pm list packages | grep -i -E 'mgstv|xuper'"
+
+2) Aplicar app objetivo, tiempo de espera (en segundos) y estado activo
+   (escribe el nombre del paquete SIN el prefijo "package:"):
+
+      ./adb shell am broadcast -f 0x20 -n com.bridge.launcher/.ConfigReceiver -a com.bridge.launcher.CONFIGURE --es target com.lite.fczx --ei delay 2 --ez enabled true
+
+   Cambia `com.lite.fczx` por el paquete deseado (ej. `com.android.mgstv`),
+   `--ei delay 2` por los segundos (0, 2, 5, 10, 15) y `--ez enabled true/false`.
+
+
+--------------------------------------------------------------------------------
+4. ESTABLECER BridgeLauncher COMO LAUNCHER PREDETERMINADO (HOME)
+--------------------------------------------------------------------------------
+
+En el Z8 MAX (Android 12), aunque `set-home-activity` responda `Success`, el
+launcher original (`com.google.android.tvlauncher`) tiene `priority=2` como app
+de sistema y Android lo sigue forzando por encima de cualquier launcher de
+usuario. Por eso, el bloque completo recomendado para dejarlo operativo es:
+
+      ./adb shell cmd package set-home-activity com.bridge.launcher/.MainActivity
+      ./adb shell cmd role add-role-holder android.app.role.HOME com.bridge.launcher
+      ./adb shell pm disable-user --user 0 com.google.android.tvlauncher
+
+Comprueba que BridgeLauncher ya es el Launcher HOME activo:
+
+      ./adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
+
+   Salida esperada:
+      priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+      com.bridge.launcher/.MainActivity
+
+   (Si en otro modelo de TV Box quieres probar primero sin deshabilitar el
+   launcher original, omite la línea `pm disable-user` y verifica con
+   `resolve-activity`; si sigue mostrando `com.google.android.tvlauncher`,
+   ejecuta entonces `pm disable-user`.)
+
+
+--------------------------------------------------------------------------------
+5. OPCIONES ADICIONALES (Z8 MAX) Y REHABILITAR EL LAUNCHER ORIGINAL
+--------------------------------------------------------------------------------
+
+A) (Opcional para Z8 MAX) Quitar la pantalla de emparejamiento Bluetooth al
+   encender, SOLO si usas control infrarrojo (IR) y no Bluetooth:
+
+      ./adb shell pm disable-user --user 0 com.swe.myapplication
+
+B) Rehabilitar el launcher original en cualquier momento:
+
+      ./adb shell pm enable com.google.android.tvlauncher
+
+   (Y para rehabilitar la pantalla Bluetooth si la desactivaste:)
+
+      ./adb shell pm enable com.swe.myapplication
+
+   Nota sobre el modo INACTIVO de BridgeLauncher v2:
+   Cuando BridgeLauncher está en modo INACTIVO, abre automáticamente
+   `com.google.android.tvlauncher`. Si este se encuentra deshabilitado,
+   BridgeLauncher no se bloquea: muestra el panel principal y un aviso para
+   rehabilitarlo.
+
+
+--------------------------------------------------------------------------------
+6. PRUEBA Y VERIFICACIÓN FINAL
+--------------------------------------------------------------------------------
+
+1) Abrir el panel de configuración v2 directamente desde ADB (para elegir la
+   app objetivo o ajustar la espera con el control remoto):
+
+      ./adb shell am start -n com.bridge.launcher/.MainActivity
+
+2) Probar el botón HOME (autoarranque) sin reiniciar todavía:
+
+      ./adb shell input keyevent KEYCODE_HOME
+
+3) Reiniciar el TV Box para comprobar el arranque en frío:
+
+      ./adb reboot
+
+4) (Opcional) Ver los logs de BridgeLauncher tras reconectar:
+
+      ./adb connect <IP_TVBOX>:5555
+      ./adb logcat -d -s BridgeLauncher
+
+5) Recordatorio de uso con el control remoto:
+   - Al encender: muestra la cuenta atrás y abre la app elegida.
+   - Cualquier tecla durante la cuenta atrás: pausa y abre el panel v2.
+   - Tecla MENU: abre los Ajustes de Android (Wi-Fi, red, etc.).
+   - Mantener pulsado BACK: abre el Launcher original.
+
+
+--------------------------------------------------------------------------------
+7. EMERGENCIA: REVERTIR TODO AL ESTADO DE FÁBRICA
+--------------------------------------------------------------------------------
+
+Si necesitas devolver el TV Box exactamente a su estado original, ejecuta estos
+comandos en orden:
+
+      ./adb connect <IP_TVBOX>:5555
+      ./adb root
+      ./adb shell pm enable com.google.android.tvlauncher
+      ./adb shell pm enable com.swe.myapplication
+      ./adb shell cmd package set-home-activity com.google.android.tvlauncher/.MainActivity
+      ./adb shell cmd role add-role-holder android.app.role.HOME com.google.android.tvlauncher
+      ./adb uninstall com.bridge.launcher
+      ./adb reboot
+
+Verifica antes de reiniciar (opcional):
+
+      ./adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
+
+Debe volver a mostrar `com.google.android.tvlauncher/.MainActivity`.
+================================================================================
